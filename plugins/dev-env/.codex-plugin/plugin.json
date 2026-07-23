@@ -1,0 +1,33 @@
+{
+  "name": "dev-env",
+  "version": "0.1.0",
+  "description": "Keep a personal Ubuntu WSL development environment organized by clear tool ownership and canonical paths.",
+  "author": {
+    "name": "TU"
+  },
+  "license": "MIT",
+  "keywords": [
+    "wsl",
+    "environment",
+    "package-management",
+    "path"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Dev Environment",
+    "shortDescription": "Keep WSL tools, runtimes, and PATH organized.",
+    "longDescription": "Apply a consistent ownership model to system tools, project runtimes, global CLIs, services, and PATH configuration in a personal Ubuntu WSL environment.",
+    "developerName": "TU",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Configure",
+      "Maintain",
+      "Diagnose"
+    ],
+    "defaultPrompt": [
+      "Configure a clean development environment for this project.",
+      "Help me install or upgrade a tool with the correct owner.",
+      "Diagnose a runtime, package, or PATH conflict."
+    ]
+  }
+}

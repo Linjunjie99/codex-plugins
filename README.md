@@ -6,6 +6,7 @@ Personal Codex plugin marketplace for TU.
 
 - `slides`: creates browser-based HTML slide presentations with modular slide files, layout templates, themes, and page-by-page navigation.
 - `dingtalk`: manages DingTalk contacts, online documents, and confirmed work-report publishing from local Markdown.
+- `dev-env`: keeps tools, runtimes, package ownership, and PATH organized in the personal Ubuntu WSL environment.
 
 ## Use Published Plugins
 
@@ -18,6 +19,7 @@ codex plugin marketplace add \
   --ref main
 codex plugin add slides@codex-plugins
 codex plugin add dingtalk@codex-plugins
+codex plugin add dev-env@codex-plugins
 ```
 
 To receive a later release:
@@ -57,4 +59,6 @@ plugins/slides/.codex-plugin/plugin.json
 plugins/slides/skills/slides/SKILL.md
 plugins/dingtalk/.codex-plugin/plugin.json
 plugins/dingtalk/skills/
+plugins/dev-env/.codex-plugin/plugin.json
+plugins/dev-env/skills/dev-env/SKILL.md
 ```
