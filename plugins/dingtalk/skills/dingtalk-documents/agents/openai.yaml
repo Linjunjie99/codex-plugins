@@ -1,0 +1,4 @@
+interface:
+  display_name: "DingTalk Documents"
+  short_description: "Pull and safely sync local Markdown with DingTalk"
+  default_prompt: "Use $dingtalk-documents to publish this local Markdown document to DingTalk."

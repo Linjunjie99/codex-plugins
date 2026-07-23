@@ -1,2 +1,6 @@
 .DS_Store
 Thumbs.db
+node_modules/
+plugins/*/.env
+plugins/*/.env.*
+plugins/*/config.toml

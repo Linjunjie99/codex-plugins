@@ -1,0 +1,4 @@
+interface:
+  display_name: "DingTalk Reports"
+  short_description: "Draft and publish DingTalk work reports safely"
+  default_prompt: "Use $dingtalk-reports to draft and prepare my weekly report for DingTalk."

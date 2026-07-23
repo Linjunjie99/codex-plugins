@@ -5,22 +5,56 @@ Personal Codex plugin marketplace for TU.
 ## Plugins
 
 - `slides`: creates browser-based HTML slide presentations with modular slide files, layout templates, themes, and page-by-page navigation.
+- `dingtalk`: manages DingTalk contacts, online documents, and confirmed work-report publishing from local Markdown.
 
-## Local setup
+## Use Published Plugins
 
-From this repository root:
+On a machine that consumes released plugins, register the private GitHub
+marketplace and install the required plugin:
 
-```powershell
-codex plugin marketplace add .
+```bash
+codex plugin marketplace add \
+  git@github.com:Linjunjie99/codex-plugins.git \
+  --ref main
 codex plugin add slides@codex-plugins
+codex plugin add dingtalk@codex-plugins
 ```
 
-After installing or updating a plugin, start a new Codex thread so the newly installed skill is loaded.
+To receive a later release:
+
+```bash
+codex plugin marketplace upgrade codex-plugins
+codex plugin add dingtalk@codex-plugins
+```
+
+Start a new Codex thread after installing or updating. Existing threads retain
+the skills and MCP tools loaded when they started.
+
+## Develop Plugins Locally
+
+Development uses a feature/fix branch and a local marketplace pointing at this
+repository. Do not register the local checkout and GitHub source concurrently
+in the same Codex installation.
+
+```bash
+git switch -c feature/<plugin>-<change>
+codex plugin marketplace remove codex-plugins
+codex plugin marketplace add /absolute/path/to/codex-plugins
+codex plugin add <plugin-name>@codex-plugins
+```
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the required build, validation,
+cachebuster, reinstall, new-thread, and release workflow. Agents working in
+this repository must also follow [AGENTS.md](AGENTS.md).
 
 ## Repository layout
 
 ```text
 .agents/plugins/marketplace.json
+AGENTS.md
+DEVELOPMENT.md
 plugins/slides/.codex-plugin/plugin.json
 plugins/slides/skills/slides/SKILL.md
+plugins/dingtalk/.codex-plugin/plugin.json
+plugins/dingtalk/skills/
 ```

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DingTalk Contacts"
+  short_description: "Resolve and verify DingTalk organization contacts"
+  default_prompt: "Use $dingtalk-contacts to find and verify this colleague in DingTalk."

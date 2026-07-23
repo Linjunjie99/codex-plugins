@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "dingtalk": {
+      "command": "node",
+      "args": ["./dist/server.cjs"],
+      "cwd": ".",
+      "env_vars": [
+        "DINGTALK_CONTACTS_MCP_URL",
+        "DINGTALK_DOCS_MCP_URL",
+        "DINGTALK_LOG_MCP_URL"
+      ]
+    }
+  }
+}

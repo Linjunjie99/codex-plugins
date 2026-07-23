@@ -1,0 +1,4 @@
+interface:
+  display_name: "DingTalk Setup"
+  short_description: "Configure DingTalk paths, recipients, and MCP access"
+  default_prompt: "Use $dingtalk-setup to initialize and verify my DingTalk plugin configuration."

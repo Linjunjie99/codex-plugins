@@ -1,0 +1,27 @@
+{
+  "name": "dingtalk",
+  "version": "0.1.0",
+  "description": "File-first DingTalk document and work-report workflows for Codex.",
+  "author": {
+    "name": "TU"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "DingTalk",
+    "shortDescription": "Manage DingTalk documents and work reports from local Markdown.",
+    "longDescription": "Use local Markdown as the source of truth, pull DingTalk documents for context, safely update managed documents, and publish confirmed work reports to verified recipients.",
+    "developerName": "TU",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Sync"
+    ],
+    "defaultPrompt": [
+      "Pull a DingTalk document into my local workspace.",
+      "Prepare this Markdown document for DingTalk.",
+      "Draft and prepare my weekly report for publishing."
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}
