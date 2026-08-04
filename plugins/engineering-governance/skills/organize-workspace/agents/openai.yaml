@@ -1,4 +1,4 @@
 interface:
-  display_name: "Organize Workspace"
-  short_description: "Adapt workspace structure to actual project needs."
-  default_prompt: "Use $organize-workspace to inspect this workspace and propose a proportionate organization."
+  display_name: "Organize Workspace Context"
+  short_description: "Clarify workspace ownership and project boundaries."
+  default_prompt: "Use $organize-workspace to map and organize this workspace context."

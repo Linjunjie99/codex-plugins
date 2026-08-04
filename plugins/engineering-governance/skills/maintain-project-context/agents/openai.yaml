@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintain Project Context"
+  short_description: "Keep project context and documentation understandable."
+  default_prompt: "Use $maintain-project-context to establish or repair this project context architecture."

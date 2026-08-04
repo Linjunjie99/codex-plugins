@@ -1,13 +1,12 @@
 ---
 name: configure-global-guidance
-description: Safely inspect, install, or update the versioned engineering-governance section in the user's global Codex AGENTS.md while preserving unrelated instructions. Use when setting up Codex on a development machine, synchronizing global multi-stage workflow guidance, auditing guidance drift, or updating the engineering-governance plugin's global policy source.
+description: Safely inspect, install, or update the versioned engineering-context section in the user's global Codex AGENTS.md while preserving unrelated instructions. Use when setting up Codex on a development machine, synchronizing the shared context and documentation framework, auditing guidance drift, or updating the plugin's canonical global context source.
 ---
 
 # Configure Global Guidance
 
-Maintain one marked section in the global guidance file. Never replace the
-entire file and never treat plugin installation alone as authorization to
-change user configuration.
+Maintain one marked section containing only the cross-project context
+framework. Preserve unrelated global guidance.
 
 ## Workflow
 
@@ -23,7 +22,7 @@ change user configuration.
 6. Run `check` again and report the result.
 
 The canonical section is `assets/global-agents-section.md`. Edit that source
-when changing policy, then validate the script against a temporary target
+when changing the framework, then validate the script against a temporary target
 before applying it to a real global file.
 
 ## Safety
@@ -31,7 +30,7 @@ before applying it to a real global file.
 - Preserve all text outside the managed markers byte-for-byte except for a
   final newline when creating a previously missing section.
 - Stop on duplicate, incomplete, or reversed markers.
-- Do not add project-specific commands, directory layouts, infrastructure, or
-  current status to global guidance.
-- Keep global rules concise; detailed, context-dependent decisions belong in
-  the other skills or project-level `AGENTS.md` files.
+- Keep project-specific commands, infrastructure boundaries, current status,
+  and active plans out of global guidance.
+- Keep the managed section focused on context ownership, discoverability, and
+  document lifecycle. Detailed setup logic belongs in the other skills.

@@ -1,33 +1,33 @@
 {
   "name": "engineering-governance",
   "version": "0.1.0",
-  "description": "Adapt workspace structure, project governance, and multi-stage workflows to the actual engineering context.",
+  "description": "Establish a durable context architecture for workspaces, projects, documentation, status, and temporary plans.",
   "author": {
     "name": "TU"
   },
   "license": "MIT",
   "keywords": [
-    "engineering-governance",
+    "project-context",
     "workspace",
     "project-structure",
-    "workflow"
+    "documentation"
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Engineering Governance",
-    "shortDescription": "Adapt engineering structure and workflow to each project.",
-    "longDescription": "Inspect first, then establish proportionate workspace organization, project instructions, living plans, documentation boundaries, and versioned global guidance without imposing a universal directory template.",
+    "displayName": "Engineering Context",
+    "shortDescription": "Keep project context and documents understandable over time.",
+    "longDescription": "Define where stable guidance, project rules, current status, active plans, durable documents, and history belong so Codex and maintainers can resume work without rebuilding context each session.",
     "developerName": "TU",
     "category": "Developer Tools",
     "capabilities": [
-      "Configure",
-      "Organize",
-      "Audit"
+      "Structure",
+      "Document",
+      "Maintain"
     ],
     "defaultPrompt": [
-      "Configure my versioned global Codex engineering guidance.",
-      "Inspect and organize this workspace without imposing a fixed template.",
-      "Establish or audit governance for this project."
+      "Configure my global Codex context framework.",
+      "Organize this workspace around clear ownership and project boundaries.",
+      "Establish or repair this project's context and documentation architecture."
     ]
   }
 }
