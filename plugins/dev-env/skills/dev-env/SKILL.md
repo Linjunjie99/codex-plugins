@@ -1,6 +1,6 @@
 ---
 name: dev-env
-description: Configure, maintain, and diagnose the personal root-only Ubuntu WSL development environment under /root. Use for installing or upgrading tools, choosing package and runtime owners, managing apt, NodeSource, npm, Conda, pipx, Docker, project dependencies, PATH configuration, duplicate executables, or environment health checks.
+description: Configure, maintain, and diagnose the personal root-only Ubuntu WSL development environment under /root. Use for installing or upgrading tools, choosing package and runtime owners, managing apt, NodeSource, npm, uv, pipx, Docker, project dependencies, PATH configuration, duplicate executables, or environment health checks.
 ---
 
 # Dev Environment
@@ -27,7 +27,7 @@ Prefer correcting ownership and PATH over blindly reinstalling. Keep foundationa
 | Node.js, npm, npx, corepack | apt/NodeSource `nodejs` | `/usr/bin`, `/usr/lib/node_modules` |
 | Selected global Node CLIs | npm | `/usr/local/bin`, `/usr/local/lib/node_modules` |
 | Project Node dependencies | Project package manager | `<project>/node_modules` |
-| Project Python and dependencies | Conda plus project pip | `/root/miniforge3/envs/<name>` |
+| Project Python runtime and dependencies | uv | `<project>/.venv`, `<project>/uv.lock` |
 | Global Python CLIs | pipx | `/root/.local/bin`, `/root/.local/share/pipx` |
 | Isolated services | Docker | Docker-managed storage |
 
@@ -46,17 +46,20 @@ Do not replace apt-managed components with ad hoc binaries. Do not remove compil
 
 ## Python Layer
 
-Keep `/usr/bin/python3` and `/usr/bin/pip3` under apt ownership. Do not install project dependencies with system `pip3`.
+Keep `/usr/bin/python3` and `/usr/bin/pip3` under apt ownership. Do not install project dependencies with system `pip3`. Keep `uv` as a global isolated CLI under pipx ownership, and use it to manage project Python versions, virtual environments, dependency resolution, and lock files.
 
-Use one dedicated Conda environment for each non-trivial Python project. Check the project metadata for its required Python version, activate the environment, and install through its interpreter:
+For a Python project, read `pyproject.toml`, `uv.lock`, `.python-version`, and the repository guidance before changing the environment. Use one project-local `.venv`; do not create a second environment for the same checkout. Prefer the repository's locked workflow:
 
 ```bash
-conda create -n <project-name> python=<required-version>
-conda activate <project-name>
-python -m pip install -r requirements.txt
+uv python install <required-version>
+uv sync
+uv run python --version
+uv run <project-command>
 ```
 
-Keep Conda base from auto-activating. Use pipx for global Python CLIs. `uvx` is suitable for quick isolated tool execution, but it does not replace the project's chosen environment policy.
+Run `uv lock` after changing project dependencies and include `uv.lock` in the same source change. Use `uv sync --all-packages` for a uv workspace when the project defines one. Activating `.venv` is optional; prefer `uv run` in documentation and automation so commands consistently select the project environment.
+
+For a legacy project without `pyproject.toml`, create `.venv` with `uv venv` and install its reviewed requirements with `uv pip`. Do not introduce Conda or another Python environment manager. Install required native libraries with apt when they are OS dependencies; use Docker for complex services and reproducible CUDA or system-library stacks. Use pipx for global Python CLIs and `uvx` for one-off isolated Python tools.
 
 ## Node Layer
 
@@ -85,6 +88,8 @@ When a command behaves unexpectedly, inspect resolution before changing installa
 type -a <command>
 <command> --version
 echo "$PATH"
+uv python find
+uv run python -c 'import sys; print(sys.executable); print(sys.prefix)'
 ```
 
 Use the relevant package manager to establish ownership. For files under `/usr`, check `dpkg -S <path>` before removal. For npm conflicts, inspect both global prefixes:
@@ -103,13 +108,13 @@ WSL normally appends Windows PATH entries for interoperability. When tracing an 
 ## Scope Boundaries
 
 - Do not proactively install CUDA, ML frameworks, mobile SDKs, databases, large toolchains, or app-specific stacks.
-- Do not change language or runtime managers without a task-specific need.
+- Do not introduce another Python runtime manager when uv can satisfy the project.
 - Keep edits scoped to the current task and project conventions.
 - Use bash in WSL, `rg` for text search, and `fd` or `fdfind` for file search.
 
 ## Environment Check
 
-Run the relevant parts of this check after changing Node.js, npm, Conda, or persistent PATH configuration:
+Run the relevant parts of this check after changing Node.js, npm, uv, a project Python environment, or persistent PATH configuration:
 
 ```bash
 type -a node npm npx codex happy python3 pipx uv
@@ -119,8 +124,10 @@ npm prefix -g
 npm --prefix /usr/local list --global --depth=0
 npm --prefix /usr list --global --depth=0
 readlink -f "$(command -v codex)"
-conda env list
 pipx list
+uv --version
+uv python find
+uv run python -c 'import sys; print(sys.executable); print(sys.prefix)'
 ```
 
-The environment is organized when system Node tools resolve from `/usr`, selected npm CLIs from `/usr/local`, pipx applications from `/root/.local/bin`, and project Python commands from the active Conda environment. Report missing optional commands separately from ownership conflicts.
+The environment is organized when system Node tools resolve from `/usr`, selected npm CLIs from `/usr/local`, pipx applications from `/root/.local/bin`, and project Python commands resolve through uv to the checkout's `.venv`. Report missing optional commands separately from ownership conflicts.

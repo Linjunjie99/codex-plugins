@@ -1,6 +1,6 @@
 {
   "name": "dev-env",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keep a personal Ubuntu WSL development environment organized by clear tool ownership and canonical paths.",
   "author": {
     "name": "TU"
