@@ -1,0 +1,33 @@
+{
+  "name": "engineering-governance",
+  "version": "0.1.0",
+  "description": "Adapt workspace structure, project governance, and multi-stage workflows to the actual engineering context.",
+  "author": {
+    "name": "TU"
+  },
+  "license": "MIT",
+  "keywords": [
+    "engineering-governance",
+    "workspace",
+    "project-structure",
+    "workflow"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Engineering Governance",
+    "shortDescription": "Adapt engineering structure and workflow to each project.",
+    "longDescription": "Inspect first, then establish proportionate workspace organization, project instructions, living plans, documentation boundaries, and versioned global guidance without imposing a universal directory template.",
+    "developerName": "TU",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Configure",
+      "Organize",
+      "Audit"
+    ],
+    "defaultPrompt": [
+      "Configure my versioned global Codex engineering guidance.",
+      "Inspect and organize this workspace without imposing a fixed template.",
+      "Establish or audit governance for this project."
+    ]
+  }
+}

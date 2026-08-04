@@ -1,6 +1,8 @@
 .DS_Store
 Thumbs.db
 node_modules/
+__pycache__/
+*.py[cod]
 plugins/*/.env
 plugins/*/.env.*
 plugins/*/config.toml

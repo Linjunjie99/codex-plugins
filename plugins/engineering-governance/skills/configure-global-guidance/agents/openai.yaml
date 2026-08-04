@@ -1,0 +1,4 @@
+interface:
+  display_name: "Configure Global Guidance"
+  short_description: "Synchronize versioned global Codex guidance safely."
+  default_prompt: "Use $configure-global-guidance to audit or synchronize my global Codex engineering guidance safely."

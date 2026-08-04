@@ -1,0 +1,4 @@
+interface:
+  display_name: "Govern Project"
+  short_description: "Establish or audit project engineering governance."
+  default_prompt: "Use $govern-project to inspect this repository and establish maintainable project governance."
