@@ -25,6 +25,14 @@ The canonical section is `assets/global-agents-section.md`. Edit that source
 when changing the framework, then validate the script against a temporary target
 before applying it to a real global file.
 
+## Multi-Harness Machines
+
+Each harness reads its own global file (`~/.codex/AGENTS.md`,
+`~/.claude/CLAUDE.md`), and each may carry its own `engineering-governance`
+managed section. Only write the target passed to the script, never another
+harness's file, and do not rewrite one section to match the other's wording.
+Per-repository layout is the `maintain-project-context` skill's concern.
+
 ## Safety
 
 - Preserve all text outside the managed markers byte-for-byte except for a

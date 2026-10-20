@@ -29,6 +29,22 @@ branch as the published catalog and a local checkout as the development source.
 - A plugin directory name must match the `name` in its
   `.codex-plugin/plugin.json`.
 
+## Multi-Harness Rules
+
+This machine runs both Codex and Claude Code, and a repository may be worked on
+from either. A Codex skill must not fight the Claude Code plugin over the same
+file.
+
+- Global guidance is per-harness: a Codex skill writes only
+  `~/.codex/AGENTS.md`, never `~/.claude/CLAUDE.md`. Both may carry an
+  `engineering-governance` managed section.
+- Project context has exactly one owner per repository: `AGENTS.md`, shared by
+  every harness. `CLAUDE.md` contains only `@AGENTS.md` and optional Claude
+  Code-only notes. Write shared content in harness-neutral terms.
+- Active plans live in `.agents/plans/`; `.codex/plans` and `.claude/plans` are
+  local symlinks to it. Create them with
+  `plugins/engineering-governance/skills/maintain-project-context/scripts/link_plans.py`.
+
 ## Required Development Loop
 
 Before editing, confirm the current branch is not `main` and confirm the

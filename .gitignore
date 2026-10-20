@@ -6,3 +6,6 @@ __pycache__/
 plugins/*/.env
 plugins/*/.env.*
 plugins/*/config.toml
+.agents/plans/
+.codex/plans
+.claude/plans

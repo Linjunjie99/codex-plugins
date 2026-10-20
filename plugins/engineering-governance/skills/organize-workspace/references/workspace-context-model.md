@@ -31,7 +31,8 @@ This is a semantic model. Existing names such as `10_company`, `20_personal`,
 Create a workspace-level `AGENTS.md` only when several repositories share
 stable navigation or ownership context. It may name the scopes, project roots,
 shared tooling, and storage boundaries. It does not restate rules or status
-owned by individual repositories.
+owned by individual repositories. A workspace-level `CLAUDE.md`, when needed,
+only imports it with `@AGENTS.md`, so the workspace has one map.
 
 ## Evaluation Questions
 

@@ -18,4 +18,5 @@ Use the semantic layers from the reference without requiring its example names
 or pre-creating unused categories.
 
 A workspace-level `AGENTS.md`, when present, owns the workspace map and shared
-context entry points. Each repository owns its project structure and rules.
+context entry points; a workspace-level `CLAUDE.md` imports it with
+`@AGENTS.md`. Each repository owns its project structure and rules.
