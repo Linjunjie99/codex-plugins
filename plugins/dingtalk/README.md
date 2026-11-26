@@ -18,12 +18,24 @@ Run the `$dingtalk-setup` skill for guided initialization. Setup uses local scri
 
 ```bash
 node dist/setup.cjs status
-node dist/setup.cjs initialize
+node dist/setup.cjs initialize --documents-root ~/workspace/<company>/documents --reports-root ~/workspace/<company>/reporting
 node dist/setup.cjs set-recipients --user-id <verified-id> --report-type weekly
 node dist/doctor.cjs
 ```
 
-Configuration resolution is: explicit tool parameters, nearest `.codex/dingtalk.toml` found from the working directory upward, `~/.codex/dingtalk.toml`, then built-in defaults. Copy `config.example.toml` into a project's `.codex/` directory to override local destinations.
+## Configuration
+
+| What | Where | In Git |
+| --- | --- | --- |
+| Directories, recipients, default document target | `~/.config/dingtalk/config.toml`, one per machine | No; it lives outside every repository |
+| MCP gateway URLs (credentials) | `DINGTALK_*_MCP_URL` environment variables | No |
+| Document and report content | The configured directories | Decided by the repository that owns them |
+
+The Codex and Claude Code DingTalk plugins read the same file; neither imports from the other. There are no built-in directories: until setup writes `documents_root` and `reports_root`, the document and report tools ask for setup instead of guessing. Paths under the home directory are stored as `~/...`, so one file reads the same on macOS and WSL.
+
+Developing the plugin and running the installed copy use the same file, so reinstalling or switching branches never touches it. Tests point `DINGTALK_CONFIG` at a temporary file and never read the real one.
+
+Older versions used `~/.codex/dingtalk.toml`, `~/.claude/dingtalk.toml`, and project `.codex/` or `.claude/` overrides. They are no longer read; `doctor.cjs` lists any that remain so they can be deleted.
 
 MCP gateway URLs are read only from the three environment variables above. They can be obtained from <https://aihub.dingtalk.com/#/mcp>. The plugin never migrates or stores them. Restart Codex after configuring the environment. The single wrapped `dingtalk` MCP connects all three upstream services before exposing business tools and fails to start if any service is missing or unreachable; plugin skills and setup scripts still load independently.
 

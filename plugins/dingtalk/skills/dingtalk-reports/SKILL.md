@@ -23,7 +23,9 @@ ownership, confidentiality, or repository rules.
 
 ## Draft
 
-1. Resolve `reports_root` from the effective DingTalk configuration.
+1. Resolve `reports_root`: run `node <plugin_root>/dist/setup.cjs status`, where `plugin_root` is two
+   directories above this `SKILL.md`, and read `paths.reports_root`. If `configured` is false, stop and
+   run the `$dingtalk-setup` skill first. There are no default directories.
 2. Read the matching bundled asset, existing canonical report, and relevant work materials.
 3. Create or update the canonical period file under `reports_root`; do not create a local template
    copy or duplicate draft.

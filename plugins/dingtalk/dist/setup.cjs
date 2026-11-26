@@ -858,11 +858,7 @@ var import_node_path = __toESM(require("node:path"), 1);
 var DEFAULTS = {
   version: 1,
   timezone: "Asia/Shanghai",
-  paths: {
-    company_root: "/root/workspace/10_company",
-    documents_root: "/root/workspace/10_company/documents",
-    reports_root: "/root/workspace/10_company/reporting"
-  },
+  paths: { documents_root: "", reports_root: "" },
   documents: { target: { workspace_id: "", folder_id: "" } },
   reports: {
     require_confirmation: true,
@@ -870,6 +866,19 @@ var DEFAULTS = {
     recipients: { common: [], daily: [], weekly: [], monthly: [], annual: [] }
   }
 };
+function configPath(env = process.env) {
+  return env.DINGTALK_CONFIG || import_node_path.default.join(import_node_os.default.homedir(), ".config", "dingtalk", "config.toml");
+}
+function expandHome(value) {
+  if (value === "~") return import_node_os.default.homedir();
+  if (value?.startsWith("~/")) return import_node_path.default.join(import_node_os.default.homedir(), value.slice(2));
+  return value;
+}
+function portablePath(value) {
+  const absolute = import_node_path.default.resolve(expandHome(value));
+  const home = import_node_os.default.homedir();
+  return absolute === home || absolute.startsWith(home + import_node_path.default.sep) ? `~${absolute.slice(home.length)}` : absolute;
+}
 function isObject(value) {
   return value && typeof value === "object" && !Array.isArray(value);
 }
@@ -880,29 +889,18 @@ function mergeConfig(base, overlay) {
   }
   return result2;
 }
-function readToml(file) {
-  if (!import_node_fs.default.existsSync(file)) return {};
-  return parse(import_node_fs.default.readFileSync(file, "utf8"));
+function readConfigFile(file) {
+  return import_node_fs.default.existsSync(file) ? parse(import_node_fs.default.readFileSync(file, "utf8")) : null;
 }
-function findProjectConfig(startDir) {
-  let current = import_node_path.default.resolve(startDir);
-  while (true) {
-    const candidate = import_node_path.default.join(current, ".codex", "dingtalk.toml");
-    if (import_node_fs.default.existsSync(candidate)) return candidate;
-    if (import_node_fs.default.existsSync(import_node_path.default.join(current, ".git"))) return null;
-    const parent = import_node_path.default.dirname(current);
-    if (parent === current) return null;
-    current = parent;
-  }
-}
-function loadConfig({ cwd = process.cwd(), explicit = {} } = {}) {
-  const userFile = import_node_path.default.join(import_node_os.default.homedir(), ".codex", "dingtalk.toml");
-  const projectFile = findProjectConfig(cwd);
-  let config = mergeConfig(DEFAULTS, readToml(userFile));
-  if (projectFile && projectFile !== userFile) config = mergeConfig(config, readToml(projectFile));
-  config = mergeConfig(config, explicit);
-  if (config.version !== 1) throw new Error(`Unsupported dingtalk.toml version: ${config.version}`);
-  return { config, sources: { user: userFile, project: projectFile } };
+function loadConfig({ env = process.env } = {}) {
+  const file = configPath(env);
+  const raw = readConfigFile(file);
+  const config = mergeConfig(DEFAULTS, raw || {});
+  if (config.version !== 1) throw new Error(`Unsupported DingTalk config version ${config.version} in ${file}`);
+  config.paths.documents_root = expandHome(config.paths.documents_root);
+  config.paths.reports_root = expandHome(config.paths.reports_root);
+  const configured = Boolean(raw && config.paths.documents_root && config.paths.reports_root);
+  return { config, file, configured };
 }
 
 // src/environment.js
@@ -918,12 +916,11 @@ function loadMcpUrls(env = process.env) {
 }
 
 // src/setup.js
-function readToml2(file) {
-  return import_node_fs2.default.existsSync(file) ? parse(import_node_fs2.default.readFileSync(file, "utf8")) : {};
-}
-function configTarget(projectDir) {
-  return projectDir ? import_node_path2.default.join(import_node_path2.default.resolve(projectDir), ".codex", "dingtalk.toml") : import_node_path2.default.join(import_node_os2.default.homedir(), ".codex", "dingtalk.toml");
-}
+var REPORT_TYPES = ["daily", "weekly", "monthly", "annual"];
+var LEGACY_FILES = [
+  import_node_path2.default.join(".claude", "dingtalk.toml"),
+  import_node_path2.default.join(".codex", "dingtalk.toml")
+];
 function writeConfig(file, config) {
   import_node_fs2.default.mkdirSync(import_node_path2.default.dirname(file), { recursive: true });
   import_node_fs2.default.writeFileSync(file, stringify(config), { mode: 384 });
@@ -935,9 +932,10 @@ This directory is the configured local workspace for DingTalk documents. It inhe
 from the surrounding workspace.
 
 Before creating, editing, pulling, adopting, or publishing files here, load the installed
-\`$dingtalk-documents\` skill and follow its policy and bundled asset template. The plugin skill is
-the source of truth; this directory intentionally does not contain a separate policy or template
-copy.
+\`dingtalk-documents\` skill (\`/dingtalk:dingtalk-documents\` in Claude Code,
+\`$dingtalk-documents\` in Codex) and follow its policy and bundled asset template. The plugin
+skill is the source of truth; this directory intentionally does not contain a separate policy or
+template copy.
 `;
 var REPORTS_README = `# DingTalk Reports
 
@@ -945,76 +943,78 @@ This directory is the configured local workspace for DingTalk reports and logs. 
 rules from the surrounding workspace.
 
 Before drafting, revising, pulling, or publishing a report here, load the installed
-\`$dingtalk-reports\` skill and follow its policy and matching bundled asset template. The plugin
-skill is the source of truth; this directory intentionally does not contain a separate policy or
-template copy.
+\`dingtalk-reports\` skill (\`/dingtalk:dingtalk-reports\` in Claude Code, \`$dingtalk-reports\` in
+Codex) and follow its policy and matching bundled asset template. The plugin skill is the source of
+truth; this directory intentionally does not contain a separate policy or template copy.
 `;
 function writeReadmeIfMissing(root, content) {
   const file = import_node_path2.default.join(root, "README.md");
   if (!import_node_fs2.default.existsSync(file)) import_node_fs2.default.writeFileSync(file, content, { mode: 384 });
 }
-function initialize({ project_dir, company_root = DEFAULTS.paths.company_root, documents_root, reports_root } = {}) {
-  const target = configTarget(project_dir);
-  const existing = readToml2(target);
-  const docs = import_node_path2.default.resolve(documents_root || import_node_path2.default.join(company_root, "documents"));
-  const reports = import_node_path2.default.resolve(reports_root || import_node_path2.default.join(company_root, "reporting"));
-  const overlay = {
-    version: 1,
-    paths: { company_root: import_node_path2.default.resolve(company_root), documents_root: docs, reports_root: reports }
-  };
-  const config = mergeConfig(mergeConfig(DEFAULTS, existing), overlay);
-  writeConfig(target, config);
-  import_node_fs2.default.mkdirSync(docs, { recursive: true });
-  for (const dir of ["daily", "weekly", "monthly", "annual", "imported"]) {
-    import_node_fs2.default.mkdirSync(import_node_path2.default.join(reports, dir), { recursive: true });
+function recipientIds(config) {
+  return [...new Set(Object.values(config.reports?.recipients || {}).flat().filter(Boolean).map(String))];
+}
+function initialize({ documents_root, reports_root, env = process.env } = {}) {
+  const file = configPath(env);
+  const existing = readConfigFile(file) || {};
+  const docsValue = documents_root || existing.paths?.documents_root;
+  const reportsValue = reports_root || existing.paths?.reports_root;
+  if (!docsValue || !reportsValue) {
+    throw new Error("documents_root and reports_root are required: ask the user where DingTalk documents and reports should live, then pass --documents-root and --reports-root.");
   }
+  const paths = { documents_root: portablePath(docsValue), reports_root: portablePath(reportsValue) };
+  const config = mergeConfig(mergeConfig(DEFAULTS, existing), { version: 1, paths });
+  writeConfig(file, config);
+  const docs = expandHome(paths.documents_root);
+  const reports = expandHome(paths.reports_root);
+  import_node_fs2.default.mkdirSync(docs, { recursive: true });
+  for (const dir of [...REPORT_TYPES, "imported"]) import_node_fs2.default.mkdirSync(import_node_path2.default.join(reports, dir), { recursive: true });
   writeReadmeIfMissing(docs, DOCUMENTS_README);
   writeReadmeIfMissing(reports, REPORTS_README);
   return {
-    config_file: target,
+    config_file: file,
     documents_root: docs,
     reports_root: reports,
-    root_readmes: {
-      documents: import_node_path2.default.join(docs, "README.md"),
-      reports: import_node_path2.default.join(reports, "README.md")
-    },
-    default_recipients: []
+    root_readmes: { documents: import_node_path2.default.join(docs, "README.md"), reports: import_node_path2.default.join(reports, "README.md") },
+    default_recipients: recipientIds(config)
   };
 }
-function setRecipients({ user_ids, report_types = ["daily", "weekly", "monthly", "annual"], project_dir } = {}) {
-  const allowed = /* @__PURE__ */ new Set(["daily", "weekly", "monthly", "annual"]);
+function setRecipients({ user_ids, report_types = REPORT_TYPES, env = process.env } = {}) {
   if (!user_ids?.length) throw new Error("At least one verified organization userId is required");
-  if (!report_types.length || report_types.some((type) => !allowed.has(type))) throw new Error("report_types must contain daily, weekly, monthly, or annual");
-  const target = configTarget(project_dir);
-  const config = mergeConfig(DEFAULTS, readToml2(target));
+  if (!report_types.length || report_types.some((type) => !REPORT_TYPES.includes(type))) {
+    throw new Error("report_types must contain daily, weekly, monthly, or annual");
+  }
+  const file = configPath(env);
+  const existing = readConfigFile(file);
+  if (!existing) throw new Error(`${file} does not exist. Run initialize first.`);
+  const config = mergeConfig(DEFAULTS, existing);
   const ids = [...new Set(user_ids.map(String))];
   for (const type of report_types) config.reports.recipients[type] = ids;
-  writeConfig(target, config);
-  return { config_file: target, report_types, recipient_user_ids: ids };
+  writeConfig(file, config);
+  return { config_file: file, report_types, recipient_user_ids: ids };
 }
-function setupStatus({ cwd = process.cwd(), env = process.env } = {}) {
+function setupStatus({ env = process.env } = {}) {
   const urls = loadMcpUrls(env);
-  const userConfig = import_node_path2.default.join(import_node_os2.default.homedir(), ".codex", "dingtalk.toml");
-  const { config, sources } = loadConfig({ cwd });
-  const recipientIds = new Set(Object.values(config.reports.recipients || {}).flat().filter(Boolean).map(String));
-  const documentsReadme = import_node_path2.default.join(config.paths.documents_root, "README.md");
-  const reportsReadme = import_node_path2.default.join(config.paths.reports_root, "README.md");
+  const { config, file, configured } = loadConfig({ env });
+  const { documents_root: docs, reports_root: reports } = config.paths;
+  const exists = (p) => Boolean(p) && import_node_fs2.default.existsSync(p);
   return {
-    user_config_exists: import_node_fs2.default.existsSync(userConfig),
-    mcp: Object.fromEntries(Object.entries(urls).map(([kind, url]) => [kind, { configured: Boolean(url), source: url ? "environment" : "missing" }])),
+    config_file: file,
+    config_exists: import_node_fs2.default.existsSync(file),
+    configured,
+    mcp: Object.fromEntries(Object.entries(urls).map(([kind, url]) => [kind, { configured: Boolean(url) }])),
     paths: {
-      documents_root: config.paths.documents_root,
-      documents_root_exists: import_node_fs2.default.existsSync(config.paths.documents_root),
-      reports_root: config.paths.reports_root,
-      reports_root_exists: import_node_fs2.default.existsSync(config.paths.reports_root)
+      documents_root: docs || null,
+      documents_root_exists: exists(docs),
+      reports_root: reports || null,
+      reports_root_exists: exists(reports)
     },
     root_readmes: {
-      documents: import_node_fs2.default.existsSync(documentsReadme),
-      reports: import_node_fs2.default.existsSync(reportsReadme)
+      documents: exists(docs) && import_node_fs2.default.existsSync(import_node_path2.default.join(docs, "README.md")),
+      reports: exists(reports) && import_node_fs2.default.existsSync(import_node_path2.default.join(reports, "README.md"))
     },
-    default_report_recipient_count: recipientIds.size,
-    effective_config: sources.project || sources.user,
-    cwd: import_node_path2.default.resolve(cwd)
+    default_report_recipient_count: recipientIds(config).length,
+    legacy_files: LEGACY_FILES.map((rel) => import_node_path2.default.join(import_node_os2.default.homedir(), rel)).filter((p) => import_node_fs2.default.existsSync(p))
   };
 }
 
@@ -1022,32 +1022,26 @@ function setupStatus({ cwd = process.cwd(), env = process.env } = {}) {
 var { positionals, values } = (0, import_node_util.parseArgs)({
   allowPositionals: true,
   options: {
-    "project-dir": { type: "string" },
-    "company-root": { type: "string" },
     "documents-root": { type: "string" },
     "reports-root": { type: "string" },
     "user-id": { type: "string", multiple: true },
     "report-type": { type: "string", multiple: true }
   }
 });
-var command = positionals[0] || "initialize";
+var command = positionals[0] || "status";
 var result;
-if (command === "status") {
-  result = setupStatus({ cwd: process.cwd() });
-} else if (command === "initialize") {
-  result = initialize({
-    project_dir: values["project-dir"],
-    company_root: values["company-root"],
-    documents_root: values["documents-root"],
-    reports_root: values["reports-root"]
-  });
-} else if (command === "set-recipients") {
-  result = setRecipients({
-    project_dir: values["project-dir"],
-    user_ids: values["user-id"],
-    report_types: values["report-type"]
-  });
-} else {
-  throw new Error(`Unknown command: ${command}. Use status, initialize, or set-recipients.`);
+try {
+  if (command === "status") {
+    result = setupStatus();
+  } else if (command === "initialize") {
+    result = initialize({ documents_root: values["documents-root"], reports_root: values["reports-root"] });
+  } else if (command === "set-recipients") {
+    result = setRecipients({ user_ids: values["user-id"], report_types: values["report-type"] });
+  } else {
+    throw new Error(`Unknown command: ${command}. Use status, initialize, or set-recipients.`);
+  }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 }
 console.log(JSON.stringify(result, null, 2));

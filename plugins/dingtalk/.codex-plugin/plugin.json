@@ -1,6 +1,6 @@
 {
   "name": "dingtalk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "File-first DingTalk document and work-report workflows for Codex.",
   "author": {
     "name": "TU"
