@@ -29,9 +29,33 @@ branch as the published catalog and a local checkout as the development source.
 - A plugin directory name must match the `name` in its
   `.codex-plugin/plugin.json`.
 
+## Portability Rules
+
+Plugins and repository docs must work on any machine and for any user. A
+change that only works for one user name, home directory, operating system, or
+Homebrew prefix is a bug.
+
+- Never hard-code an absolute home path. Use `~` or `$HOME` in docs, and
+  `Path.home()` / `os.homedir()` in code.
+- Never ship a machine-specific default, such as a company directory, a proxy
+  port, or a local tool path. When a value differs per machine, read it from
+  user configuration written by a setup step, and fail with a pointer to that
+  setup when it is missing.
+- Resolve tool locations at runtime (`brew --prefix`, `command -v`) instead of
+  assuming `/opt/homebrew`, `/usr/local`, or `/root`.
+- Keep machine-local configuration outside the repository, so it never needs
+  a `.gitignore` entry and survives reinstalls.
+- Tests must not read or write real user configuration; point them at
+  temporary files.
+- Development tooling lives in this repository (`scripts/`), never in one
+  machine's Codex installation.
+- `python3 scripts/check_portability.py` scans tracked files for absolute home
+  paths. Mark a line `portability: allow` only when the absolute path is
+  itself the subject, such as a test fixture.
+
 ## Multi-Harness Rules
 
-This machine runs both Codex and Claude Code, and a repository may be worked on
+A machine may run both Codex and Claude Code, and a repository may be worked on
 from either. A Codex skill must not fight the Claude Code plugin over the same
 file.
 
@@ -61,29 +85,27 @@ npm run build
 npm run check
 ```
 
-For a Python-tested plugin, run its unit tests. Scripts and tests must run on
-the stock macOS `/usr/bin/python3` (3.9), so they use only the standard
-library:
+Run the repository checks and Python tests. Scripts and tests must run on the
+stock macOS `/usr/bin/python3` (3.9), so they use only the standard library:
 
 ```bash
+python3 scripts/check_portability.py
+python3 scripts/validate_plugins.py
+python3 -m unittest discover -s tests -v
 for p in dev-env engineering-governance; do
   (cd plugins/$p && python3 -m unittest discover -s tests -v)
 done
 ```
 
-Validate the plugin from the repository root:
-
-```bash
-python3 /root/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  plugins/<plugin-name>
-```
+`scripts/validate_plugins.py [<plugin-name> ...]` checks the marketplace
+entries, each `.codex-plugin/plugin.json`, skill frontmatter, and relative
+links in skills.
 
 When the installed Codex plugin must be refreshed for integration testing, use
 the cachebuster helper. Do not manually invent repeated version suffixes:
 
 ```bash
-python3 /root/.codex/skills/.system/plugin-creator/scripts/update_plugin_cachebuster.py \
-  plugins/<plugin-name>
+python3 scripts/update_cachebuster.py <plugin-name>
 codex plugin add <plugin-name>@codex-plugins
 ```
 
@@ -102,13 +124,15 @@ current thread may still run filesystem validation, builds, and unit tests.
 
 Before release:
 
-- Replace the local cachebuster version with the intended semantic version.
+- Replace the local cachebuster version with the intended semantic version
+  (`python3 scripts/update_cachebuster.py <plugin-name> --clear`).
 - Keep related package and plugin manifest versions synchronized where
   applicable.
 - Rebuild generated runtime files such as `dist/` and commit those required by
   the plugin. Never commit `node_modules/`.
-- Run plugin tests, build checks, plugin validation, `git diff --check`, and a
-  staged diff review.
+- Run plugin tests, build checks, `scripts/validate_plugins.py`,
+  `scripts/check_portability.py`, `git diff --check`, and a staged diff
+  review.
 - Verify no tokens, credential-bearing MCP URLs, `.env` files, or local user
   configuration are included.
 

@@ -56,6 +56,8 @@ this repository must also follow [AGENTS.md](AGENTS.md).
 ## Repository layout
 
 ```text
+scripts/{check_portability,validate_plugins,update_cachebuster}.py
+tests/
 .agents/plugins/marketplace.json
 AGENTS.md
 DEVELOPMENT.md

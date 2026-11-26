@@ -47,7 +47,8 @@ git switch -c feature/<plugin>-<change>
 ```
 
 If `codex-plugins` is currently registered from GitHub, switch it to the local
-checkout. Run these commands from WSL so the stored local path is a WSL path:
+checkout. Run these commands from the environment that will use the
+marketplace, so the stored local path is native to it:
 
 ```bash
 codex plugin marketplace remove codex-plugins
@@ -77,12 +78,23 @@ npm run check
 cd ../..
 ```
 
-Validate the Codex plugin structure:
+Run the repository checks and Python tests:
 
 ```bash
-python3 /root/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  plugins/dingtalk
+python3 scripts/check_portability.py
+python3 scripts/validate_plugins.py
+python3 -m unittest discover -s tests -v
+for p in dev-env engineering-governance; do
+  (cd plugins/$p && python3 -m unittest discover -s tests -v)
+done
 ```
+
+`scripts/validate_plugins.py` checks the marketplace entries, each
+`.codex-plugin/plugin.json`, skill frontmatter, and relative links in skills.
+`scripts/check_portability.py` fails on absolute home paths, such as a
+macOS, Linux, or root home directory, in tracked files; see "Portability
+Rules" in `AGENTS.md`. Both use only the Python standard library
+and need nothing from a particular Codex installation.
 
 Unit tests and validation read the working tree directly. They do not require
 reinstalling the plugin.
@@ -92,8 +104,7 @@ reinstalling the plugin.
 Reinstall only when testing the plugin through Codex itself:
 
 ```bash
-python3 /root/.codex/skills/.system/plugin-creator/scripts/update_plugin_cachebuster.py \
-  plugins/dingtalk
+python3 scripts/update_cachebuster.py dingtalk
 codex plugin add dingtalk@codex-plugins
 ```
 
@@ -129,7 +140,8 @@ Treat `main` as the published channel. Feature and fix branches are not
 consumed by other machines.
 
 1. Replace the development cachebuster with the intended release version in
-   `.codex-plugin/plugin.json`.
+   `.codex-plugin/plugin.json` (`python3 scripts/update_cachebuster.py
+   <plugin-name> --clear` strips the suffix).
 2. Keep `package.json` and the plugin manifest version aligned when the plugin
    has both.
 3. Build generated runtime artifacts.
@@ -148,8 +160,9 @@ npm run build
 npm run check
 cd ../..
 
-python3 /root/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  plugins/dingtalk
+python3 scripts/check_portability.py
+python3 scripts/validate_plugins.py
+python3 -m unittest discover -s tests
 git diff --check
 git status --short
 git diff --cached
@@ -200,15 +213,14 @@ codex plugin add <plugin-name>@codex-plugins
 
 Start a new thread after reinstalling.
 
-## Windows And WSL Boundary
+## Machine Boundaries
 
-Register local marketplaces from the environment that can resolve their paths.
-A Windows local path is not a WSL local path, and a WSL local path is not a
-Windows local path. Use a Git marketplace when the same published source must
-work across environments.
+Register a local marketplace from the environment that will use it, so the
+stored path is native there. A Windows path is not a WSL path, and a path on
+one machine means nothing on another. Use the Git marketplace when the same
+published source must work across machines or environments.
 
-If WSL plugin listing fails because global Codex configuration contains
-Windows-only local marketplace paths, treat that as a host configuration issue;
-do not rewrite marketplace manifests or register duplicate plugin sources to
-work around it. Keep custom `codex-plugins` management in WSL when developing
-from this WSL checkout.
+If plugin listing fails because global Codex configuration contains local
+marketplace paths from another environment, treat that as a host
+configuration issue; do not rewrite marketplace manifests or register
+duplicate plugin sources to work around it.
