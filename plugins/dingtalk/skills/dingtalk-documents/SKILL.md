@@ -18,7 +18,9 @@ confidentiality, or repository rules.
 
 ## Draft
 
-1. Resolve `documents_root` from the effective DingTalk configuration.
+1. Resolve `documents_root`: run `node <plugin_root>/dist/setup.cjs status`, where `plugin_root` is two
+   directories above this `SKILL.md`, and read `paths.documents_root`. If `configured` is false, stop and
+   run the `$dingtalk-setup` skill first. There are no default directories.
 2. Start from `assets/document.md` unless the user supplied an existing document or a more specific
    structure.
 3. Replace placeholders, adapt sections to the content, and remove empty sections.
