@@ -61,6 +61,16 @@ npm run build
 npm run check
 ```
 
+For a Python-tested plugin, run its unit tests. Scripts and tests must run on
+the stock macOS `/usr/bin/python3` (3.9), so they use only the standard
+library:
+
+```bash
+for p in dev-env engineering-governance; do
+  (cd plugins/$p && python3 -m unittest discover -s tests -v)
+done
+```
+
 Validate the plugin from the repository root:
 
 ```bash

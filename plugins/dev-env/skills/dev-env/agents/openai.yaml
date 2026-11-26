@@ -1,4 +1,4 @@
 interface:
   display_name: "Dev Environment"
-  short_description: "Keep WSL tools, runtimes, and PATH organized"
-  default_prompt: "Use $dev-env to configure and maintain my WSL development environment."
+  short_description: "Keep macOS or WSL tools, runtimes, and PATH organized"
+  default_prompt: "Use $dev-env to configure and maintain my development environment."

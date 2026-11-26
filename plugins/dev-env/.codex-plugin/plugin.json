@@ -1,12 +1,14 @@
 {
   "name": "dev-env",
-  "version": "0.1.1",
-  "description": "Keep a personal Ubuntu WSL development environment organized by clear tool ownership and canonical paths.",
+  "version": "0.2.0",
+  "description": "Keep a personal macOS or Ubuntu WSL development environment organized by clear tool ownership, canonical paths, and on-demand installs.",
   "author": {
     "name": "TU"
   },
   "license": "MIT",
   "keywords": [
+    "macos",
+    "homebrew",
     "wsl",
     "environment",
     "package-management",
@@ -15,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Dev Environment",
-    "shortDescription": "Keep WSL tools, runtimes, and PATH organized.",
-    "longDescription": "Apply a consistent ownership model to system tools, project runtimes, global CLIs, services, and PATH configuration in a personal Ubuntu WSL environment.",
+    "shortDescription": "Keep macOS or WSL tools, runtimes, and PATH organized.",
+    "longDescription": "Apply a consistent ownership model to system tools, runtimes, global CLIs, services, mirrors, and PATH configuration in a personal macOS (Homebrew) or Ubuntu WSL environment, installing only what a task needs.",
     "developerName": "TU",
     "category": "Developer Tools",
     "capabilities": [
